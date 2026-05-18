@@ -1,3 +1,14 @@
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
+
+table tbody tr {
+  border-top: 1px solid #262626;
+}
+table tbody tr:hover {
+  background: #171717;
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #0a0a0a; }
+::-webkit-scrollbar-thumb { background: #404040; border-radius: 4px; }
