@@ -1,10 +1,10 @@
 import {
   S3Client,
   ListBucketsCommand,
-  ListObjectsV2Command
+  ListObjectsV2Command,
+  PutObjectCommand
 } from "https://cdn.jsdelivr.net/gh/aws-sdk/client-s3@3.873.0/index.min.mjs";
 
-// TODO: variabiliser les credentials (panneau de config)
 const s3 = new S3Client({
   region: "eu-west-3",
   credentials: {
@@ -13,8 +13,12 @@ const s3 = new S3Client({
   }
 });
 
+let currentBucket = null;
+
 const bucketSelect = document.getElementById("bucket-select");
 const tbody = document.getElementById("objects-tbody");
+const uploadInput = document.getElementById("upload-input");
+const uploadStatus = document.getElementById("upload-status");
 
 function humanSize(bytes) {
   if (!bytes) return "0 o";
@@ -40,9 +44,10 @@ async function loadBuckets() {
     buckets.map(b => `<option value="${b.Name}">${b.Name}</option>`).join("");
 }
 
-async function loadObjects(bucket) {
+async function loadObjects() {
+  if (!currentBucket) return;
   tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-6 text-center text-neutral-500">Chargement…</td></tr>';
-  const res = await s3.send(new ListObjectsV2Command({ Bucket: bucket }));
+  const res = await s3.send(new ListObjectsV2Command({ Bucket: currentBucket }));
   const items = res.Contents || [];
   if (items.length === 0) {
     tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-8 text-center text-neutral-500">Bucket vide.</td></tr>';
@@ -59,7 +64,30 @@ async function loadObjects(bucket) {
 }
 
 bucketSelect.addEventListener("change", (e) => {
-  if (e.target.value) loadObjects(e.target.value);
+  currentBucket = e.target.value || null;
+  if (currentBucket) loadObjects();
+});
+
+uploadInput.addEventListener("change", async (e) => {
+  if (!currentBucket) {
+    alert("Choisis d'abord un bucket");
+    return;
+  }
+  const files = Array.from(e.target.files || []);
+  uploadStatus.classList.remove("hidden");
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i];
+    uploadStatus.textContent = `Upload ${i + 1}/${files.length} : ${f.name}…`;
+    await s3.send(new PutObjectCommand({
+      Bucket: currentBucket,
+      Key: f.name,
+      Body: f,
+      ContentType: f.type || "application/octet-stream"
+    }));
+  }
+  uploadStatus.classList.add("hidden");
+  e.target.value = "";
+  loadObjects();
 });
 
 loadBuckets();
