@@ -9,6 +9,18 @@ table tbody tr:hover {
   background: #171717;
 }
 
+.btn-icon {
+  background: transparent;
+  border: none;
+  color: #a3a3a3;
+  cursor: pointer;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+.btn-icon:hover { color: #fff; }
+.btn-icon.danger:hover { color: #f87171; }
+
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: #0a0a0a; }
 ::-webkit-scrollbar-thumb { background: #404040; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #525252; }
