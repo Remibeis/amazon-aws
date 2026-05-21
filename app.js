@@ -122,12 +122,25 @@ async function loadBuckets() {
 
     if (buckets.length === 0) showToast("Aucun bucket accessible", false);
   } catch (err) {
-    console.error(err);
-    showToast("Erreur ListBuckets : " + (err.message || err.name), false);
+    // ListBuckets échoue souvent depuis le navigateur (pas de CORS côté AWS),
+    // on ne spamme pas l'utilisateur. Il peut entrer le bucket à la main.
+    console.warn("ListBuckets indisponible :", err.message || err.name);
   }
 }
 
 $("refresh-buckets").addEventListener("click", loadBuckets);
+
+$("bucket-manual-go").addEventListener("click", () => {
+  const name = $("bucket-manual").value.trim();
+  if (!name) return;
+  currentBucket = name;
+  bucketSelect.value = "";
+  loadObjects();
+});
+
+$("bucket-manual").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") $("bucket-manual-go").click();
+});
 
 bucketSelect.addEventListener("change", (e) => {
   currentBucket = e.target.value || null;
