@@ -9,21 +9,61 @@
 </head>
 <body class="bg-neutral-950 text-neutral-100 min-h-screen">
 
+  <!-- panneau config credentials -->
+  <div id="config-panel" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+    <div class="bg-neutral-900 border border-neutral-800 rounded-lg w-full max-w-md p-6">
+      <h2 class="text-lg font-semibold mb-1">Configuration AWS</h2>
+      <p class="text-sm text-neutral-400 mb-4">Stocké uniquement dans ton navigateur (localStorage).</p>
+
+      <label class="block text-sm mb-1">Access Key ID</label>
+      <input id="cfg-key" type="text" autocomplete="off"
+        class="w-full bg-neutral-950 border border-neutral-800 rounded px-3 py-2 mb-3 text-sm" />
+
+      <label class="block text-sm mb-1">Secret Access Key</label>
+      <input id="cfg-secret" type="password" autocomplete="off"
+        class="w-full bg-neutral-950 border border-neutral-800 rounded px-3 py-2 mb-3 text-sm" />
+
+      <label class="block text-sm mb-1">Session Token <span class="text-neutral-500">(optionnel)</span></label>
+      <input id="cfg-token" type="password" autocomplete="off"
+        class="w-full bg-neutral-950 border border-neutral-800 rounded px-3 py-2 mb-3 text-sm" />
+
+      <label class="block text-sm mb-1">Région</label>
+      <input id="cfg-region" type="text" value="eu-west-3" autocomplete="off"
+        class="w-full bg-neutral-950 border border-neutral-800 rounded px-3 py-2 mb-4 text-sm" />
+
+      <div class="flex gap-2 justify-end">
+        <button id="cfg-clear" class="text-sm text-neutral-400 hover:text-red-400 px-3 py-2">
+          Effacer
+        </button>
+        <button id="cfg-save" class="bg-orange-500 hover:bg-orange-400 text-black font-medium text-sm px-4 py-2 rounded">
+          Connexion
+        </button>
+      </div>
+    </div>
+  </div>
+
   <header class="border-b border-neutral-800 px-6 py-3 flex items-center justify-between">
     <div class="flex items-center gap-3">
       <div class="w-7 h-7 bg-orange-500 rounded text-black font-bold flex items-center justify-center text-xs">S3</div>
       <h1 class="font-semibold">S3 Drive</h1>
     </div>
+    <div class="flex items-center gap-3 text-sm">
+      <span id="region-badge" class="text-neutral-500"></span>
+      <button id="open-config" class="text-neutral-400 hover:text-white">Paramètres</button>
+    </div>
   </header>
 
   <main class="p-6 max-w-6xl mx-auto">
+
     <div class="flex flex-wrap items-center gap-3 mb-4">
       <label class="text-sm text-neutral-400">Bucket :</label>
-      <select id="bucket-select" class="bg-neutral-900 border border-neutral-800 rounded px-3 py-1.5 text-sm min-w-[260px]">
+      <select id="bucket-select"
+        class="bg-neutral-900 border border-neutral-800 rounded px-3 py-1.5 text-sm min-w-[260px]">
         <option value="">— aucun —</option>
       </select>
+      <button id="refresh-buckets" class="text-xs text-neutral-400 hover:text-white">↻ recharger</button>
 
-      <div class="ml-auto">
+      <div class="ml-auto flex gap-2">
         <label class="bg-orange-500 hover:bg-orange-400 text-black text-sm font-medium px-3 py-1.5 rounded cursor-pointer">
           Charger
           <input id="upload-input" type="file" multiple class="hidden" />
@@ -45,11 +85,13 @@
           </tr>
         </thead>
         <tbody id="objects-tbody">
-          <tr><td colspan="5" class="px-4 py-8 text-center text-neutral-500">Sélectionne un bucket.</td></tr>
+          <tr><td colspan="5" class="px-4 py-8 text-center text-neutral-500">Sélectionne un bucket pour voir son contenu.</td></tr>
         </tbody>
       </table>
     </div>
   </main>
+
+  <div id="toast" class="hidden fixed bottom-4 right-4 bg-neutral-800 border border-neutral-700 text-sm px-4 py-2 rounded shadow-lg"></div>
 
   <script type="module" src="app.js"></script>
 </body>
